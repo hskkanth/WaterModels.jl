@@ -505,10 +505,11 @@ function constraint_on_off_des_pipe_head_loss(
     dhp, dhn = var(wm, n, :dhp_des_pipe, a), var(wm, n, :dhn_des_pipe, a)
 
     # Add nonconvex constraint for the head loss relationship.
-    c_1 = JuMP.@NLconstraint(wm.model, r * head_loss(qp) <= dhp / L)
-    c_2 = JuMP.@NLconstraint(wm.model, r * head_loss(qp) >= dhp / L)
-    c_3 = JuMP.@NLconstraint(wm.model, r * head_loss(qn) <= dhn / L)
-    c_4 = JuMP.@NLconstraint(wm.model, r * head_loss(qn) >= dhn / L)
+    h_lp, h_ln = head_loss(wm, qp), head_loss(wm, qn)
+    c_1 = JuMP.@NLconstraint(wm.model, r * h_lp <= dhp / L)
+    c_2 = JuMP.@NLconstraint(wm.model, r * h_lp >= dhp / L)
+    c_3 = JuMP.@NLconstraint(wm.model, r * h_ln <= dhn / L)
+    c_4 = JuMP.@NLconstraint(wm.model, r * h_ln >= dhn / L)
 
     # Append the :pipe_head_loss constraint array.
     append!(con(wm, n, :on_off_des_pipe_head_loss)[a], [c_1, c_2, c_3, c_4])
@@ -679,8 +680,9 @@ function constraint_on_off_pump_head_gain(
 
     # Define the (relaxed) head gain relationship for the pump.
     head_curve_func = _calc_head_curve_function(ref(wm, n, :pump, a), z)
-    c_1 = JuMP.@constraint(wm.model, head_curve_func(qp) <= g)
-    c_2 = JuMP.@constraint(wm.model, head_curve_func(qp) >= g)
+    head_gain_expr = JuMP.@expression(wm.model, head_curve_func(qp))
+    c_1 = JuMP.@NLconstraint(wm.model, head_gain_expr <= g)
+    c_2 = JuMP.@NLconstraint(wm.model, head_gain_expr >= g)
     append!(con(wm, n, :on_off_pump_head_gain, a), [c_1, c_2])
 end
 
@@ -700,8 +702,9 @@ function constraint_on_off_pump_head_gain_ne(
 
     # Define the (relaxed) head gain relationship for the pump.
     head_curve_func = _calc_head_curve_function(ref(wm, n, :ne_pump, a), z)
-    c_1 = JuMP.@constraint(wm.model, head_curve_func(qp) <= g)
-    c_2 = JuMP.@constraint(wm.model, head_curve_func(qp) >= g)
+    head_gain_expr = JuMP.@expression(wm.model, head_curve_func(qp))
+    c_1 = JuMP.@NLconstraint(wm.model, head_gain_expr <= g)
+    c_2 = JuMP.@NLconstraint(wm.model, head_gain_expr >= g)
     append!(con(wm, n, :on_off_pump_head_gain_ne, a), [c_1, c_2])
 end
 

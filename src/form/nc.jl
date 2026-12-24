@@ -570,8 +570,9 @@ function constraint_on_off_pump_head_gain(
 
     # Add constraint equating head gain with respect to the pump curve.
     head_curve_func = _calc_head_curve_function(ref(wm, n, :pump, a), z)
-    c_1 = JuMP.@constraint(wm.model, head_curve_func(q) <= g)
-    c_2 = JuMP.@constraint(wm.model, head_curve_func(q) >= g)
+    head_gain_expr = JuMP.@expression(wm.model, head_curve_func(q))
+    c_1 = JuMP.@NLconstraint(wm.model, head_gain_expr <= g)
+    c_2 = JuMP.@NLconstraint(wm.model, head_gain_expr >= g)
 
     # Append the :on_off_pump_head_gain constraint array.
     append!(con(wm, n, :on_off_pump_head_gain)[a], [c_1, c_2])
@@ -592,8 +593,9 @@ function constraint_on_off_pump_head_gain_ne(
 
     # Add constraint equating head gain with respect to the pump curve.
     head_curve_func = _calc_head_curve_function(ref(wm, n, :ne_pump, a), z)
-    c_1 = JuMP.@constraint(wm.model, head_curve_func(q) <= g)
-    c_2 = JuMP.@constraint(wm.model, head_curve_func(q) >= g)
+    head_gain_expr = JuMP.@expression(wm.model, head_curve_func(q))
+    c_1 = JuMP.@NLconstraint(wm.model, head_gain_expr <= g)
+    c_2 = JuMP.@NLconstraint(wm.model, head_gain_expr >= g)
 
     # Append the :on_off_pump_head_gain constraint array.
     append!(con(wm, n, :on_off_pump_head_gain_ne)[a], [c_1, c_2])

@@ -23,8 +23,9 @@ function constraint_pipe_head_loss(
     dhp, dhn = var(wm, n, :dhp_pipe, a), var(wm, n, :dhn_pipe, a)
 
     # Add relaxed constraints for head loss in the positive and negative directions.
-    c_1 = JuMP.@NLconstraint(wm.model, r * head_loss(qp) <= dhp / L)
-    c_2 = JuMP.@NLconstraint(wm.model, r * head_loss(qn) <= dhn / L)
+    h_lp, h_ln = head_loss(wm, qp), head_loss(wm, qn)
+    c_1 = JuMP.@NLconstraint(wm.model, r * h_lp <= dhp / L)
+    c_2 = JuMP.@NLconstraint(wm.model, r * h_ln <= dhn / L)
 
     # Append the :pipe_head_loss constraint array.
     append!(con(wm, n, :pipe_head_loss)[a], [c_1, c_2])
@@ -80,8 +81,9 @@ function constraint_on_off_des_pipe_head_loss(
     dhp, dhn = var(wm, n, :dhp_des_pipe, a), var(wm, n, :dhn_des_pipe, a)
 
     # Add relaxed constraints for head loss in the positive and negative directions.
-    c_1 = JuMP.@NLconstraint(wm.model, r * head_loss(qp) <= dhp / L)
-    c_2 = JuMP.@NLconstraint(wm.model, r * head_loss(qn) <= dhn / L)
+    h_lp, h_ln = head_loss(wm, qp), head_loss(wm, qn)
+    c_1 = JuMP.@NLconstraint(wm.model, r * h_lp <= dhp / L)
+    c_2 = JuMP.@NLconstraint(wm.model, r * h_ln <= dhn / L)
 
     # Add linear upper bounds on the above convex relaxations.
     rhs_p = r * JuMP.upper_bound(qp)^(exponent - 1.0) * qp
@@ -110,7 +112,8 @@ function constraint_on_off_pump_head_gain(
 
     # Define the (relaxed) head gain relationship for the pump.
     head_curve_func_z = _calc_head_curve_function(ref(wm, n, :pump, a), z)
-    c_1 = JuMP.@constraint(wm.model, g <= head_curve_func_z(qp))
+    head_gain_expr = JuMP.@expression(wm.model, head_curve_func_z(qp))
+    c_1 = JuMP.@NLconstraint(wm.model, g <= head_gain_expr)
 
     # Append the :on_off_pump_head_gain constraint array.
     append!(con(wm, n, :on_off_pump_head_gain)[a], [c_1])
@@ -143,7 +146,8 @@ function constraint_on_off_pump_head_gain_ne(
 
     # Define the (relaxed) head gain relationship for the pump.
     head_curve_func_z = _calc_head_curve_function(ref(wm, n, :ne_pump, a), z)
-    c_1 = JuMP.@constraint(wm.model, g <= head_curve_func_z(qp))
+    head_gain_expr = JuMP.@expression(wm.model, head_curve_func_z(qp))
+    c_1 = JuMP.@NLconstraint(wm.model, g <= head_gain_expr)
 
     # Append the :on_off_pump_head_gain constraint array.
     append!(con(wm, n, :on_off_pump_head_gain_ne)[a], [c_1])

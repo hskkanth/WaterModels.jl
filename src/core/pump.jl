@@ -264,6 +264,16 @@ function _calc_head_curve_coefficients_epanet(pump::Dict{String, <:Any})
     params = LsqFit.curve_fit(model_function, q, h, [h[1], -1.0, 2.0];
         lower = [0.0, -Inf, 1.0 + 1.0e-12], upper = [Inf, -1.0e-12, Inf]).param
 
+    # LsqFit returns a numerically-optimized exponent that is essentially never
+    # an exact integer (e.g., 1.9999999999999982 instead of 2.0). Snap it to
+    # the nearest integer when it's within floating-point noise of one, so
+    # that `x^params[3]` can use Julia's integer-power method instead of
+    # always falling back to a general nonlinear expression.
+    nearest_int = round(params[3])
+    if isapprox(params[3], nearest_int; atol = 1.0e-8)
+        params[3] = nearest_int
+    end
+
     # Ensure the function is concave with a positive offset.
     @assert params[1] > 0.0 && params[2] * (params[3]^2 - params[3]) < 0.0
 
